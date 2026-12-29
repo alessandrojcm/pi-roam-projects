@@ -63,6 +63,7 @@ import {
 } from "./src/agents/places.ts";
 import { NO_WAITING, projectPrompt, type ToolNames, waitsForThread } from "./src/agents/prompt.ts";
 import { BRANCH_PATTERN, makeWorktree, REPO_PATTERN, removeWorktree } from "./src/agents/worktrees.ts";
+import { serveImportThread } from "./src/import/worker.ts";
 import { pullsIn } from "./src/pull-requests/pulls-in.ts";
 import { samePin } from "./src/shared/items.ts";
 import { firstProject } from "./src/shared/one-project.ts";
@@ -97,6 +98,7 @@ const NAMES: ToolNames = {
 };
 
 export default defineFacet((host) => {
+	serveImportThread(host);
 	contribute(host, projectsPlugin.id("project-part"), (self) => {
 		const settings = self.registry(SessionSettings);
 		/** Whether a conversation is the orchestrator's; `undefined` while the session's settings aren't known. */

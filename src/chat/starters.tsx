@@ -21,7 +21,7 @@ import {
 	useWorkspace,
 } from "@earendil-works/pi-roam/v1/web";
 import { FolderPicker } from "@earendil-works/pi-roam/v1/web/files";
-import { useConversationLocation } from "@earendil-works/pi-roam/v1/web/sessions";
+import { useConversationLocation, useSessionAgent } from "@earendil-works/pi-roam/v1/web/sessions";
 import type { ComposerButtonProps } from "@earendil-works/pi-roam/v1/web/transcript";
 import { type ComponentType, useRef } from "react";
 import { createPortal } from "react-dom";
@@ -32,6 +32,7 @@ import { useEmptyChat } from "./empty-chat.ts";
 
 const ACTIVITY = ["activity"] as const;
 const INFO = ["info"] as const;
+const MAIN = ["main"] as const;
 const NO_READ = [] as const;
 const SHEET = "start-with-repo";
 
@@ -54,6 +55,7 @@ function ForSession({
 	const project = useProject(session, NO_READ);
 	const place = useWorkspace(session, ACTIVITY);
 	const location = useConversationLocation(session, undefined);
+	const agent = useSessionAgent(session, MAIN);
 	const sheet = useSheet();
 	const held = project.kind === "ready" ? project.held : undefined;
 	const action = useAction(held);
@@ -63,6 +65,9 @@ function ForSession({
 	const fresh =
 		held !== undefined &&
 		activity !== undefined &&
+		// Never in a thread: an imported one has its talk while the project itself is still new.
+		agent.kind === "ready" &&
+		agent.held.data.main === conversation &&
 		(summary === null || (summary.answeredAt === 0 && summary.run === "idle"));
 	const anchor = useRef<HTMLSpanElement>(null);
 	const chat = useEmptyChat(anchor, fresh ? conversation : undefined);

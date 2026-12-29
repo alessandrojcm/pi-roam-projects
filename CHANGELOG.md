@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Projects can be imported from a file, their old chats as resolved threads. `tools/from-claude.mjs` makes one from an
+  export of claude.ai.
+- The ways to begin a project no longer show in its threads.
 - Another plugin's server code can read and write a project whole (`contexts.ts`), so a sync keeps it the same on two Pis.
 - The conversation shows where work goes to a thread and which thread a reply comes from: a line with the thread's name,
   which opens it. Pointing at it shows the thread's steps and state.

@@ -29,6 +29,7 @@ import {
 } from "./contract.ts";
 import { messages } from "./messages.ts";
 import { projectsPlugin } from "./plugin.ts";
+import { serveImport } from "./src/import/serve.ts";
 import { newsOf, told } from "./src/pull-requests/news.ts";
 import { readPulls } from "./src/pull-requests/pulls.ts";
 import { serveWatch } from "./src/pull-requests/watch.ts";
@@ -87,6 +88,7 @@ export default defineFacet((host) => {
 	serveSelections(host, [ProjectSessions, SessionItems, Projects]);
 	serveWatch(host);
 	serveContexts(host);
+	serveImport(host);
 	thingServer(host, ProjectKind, {
 		values: [
 			Goal,

@@ -11,6 +11,7 @@ session's subagents. This is separate from Pi's own projects, which are folders 
 - [Custom views](#custom-views)
 - [What agents are told](#what-agents-are-told)
 - [Tools for agents](#tools-for-agents)
+- [Import](#import)
 - [On two Pis](#on-two-pis)
 - [Known limits](#known-limits)
 - [Develop](#develop)
@@ -134,6 +135,21 @@ They exist only in a project's session, in the namespace `benv__projects__projec
 | `edit_memory({ old, new })` | Corrects the shared memory |
 | `make_worktree({ repo, branch })` | Gives a thread a branch and folder of its own |
 | `remove_worktree({ folder })` | Removes that folder; the branch stays |
+
+## Import
+
+Put projects from another app in `~/.config/pi/projects-import.json` on the machine Pi runs on, and they are brought
+within half a minute: each a new project at Global with its instructions, memory and pinned documents, its old chats
+resolved threads under their own dates. **Reopen** one, or write in it, to go on. The file is renamed to `….done` once
+all of it is here. What was brought already isn't brought again.
+
+The file is `{ from, projects: [{ id, name, instructions, memory, documents: [{ id, name, markdown }], chats: [{ id,
+name, line?, turns: [{ role, text, at }] }] }] }` (`src/import/contract.ts`).
+
+For Claude, request your data in its privacy settings, unpack `projects`, `conversations` and `memories` into one folder,
+and run `node tools/from-claude.mjs <folder> <chats.json>`. The export doesn't say which project a chat was in, so
+`chats.json` does, by their ids: `{ "<project>": ["<chat>", …] }`. Not in the export, so not brought: pictures and
+uploaded files (their extracted text is), and Claude's thinking is left out.
 
 ## On two Pis
 
