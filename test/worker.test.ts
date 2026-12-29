@@ -150,3 +150,23 @@ it("works with a session's first project where it has two, and with none from ab
 	assert.doesNotMatch(now, /Second goal/);
 	assert.deepEqual(h.errors, []);
 });
+
+it("keeps the whole project, which a sync writes, out of the agents' reach", async () => {
+	const principal = await owner(t, context);
+	const { thing } = await t.host.root(
+		async (ctx) => {
+			const here = await ctx.get(Workspace, { workspace: h.workspace });
+			return here.makeThing!({ kind: ProjectKind.name, name: "Films", input: {} }, ctx);
+		},
+		context,
+		{ principal },
+	);
+	// What the agents do hold: `write`, which reaches the call.
+	const held = await h.held(thing, ({ ref }) => "setShared" in ref, context);
+	const { shared, remember } = held.ref as unknown as Record<
+		"shared" | "remember",
+		(args: object, ctx: typeof context) => Promise<unknown>
+	>;
+	await remember({ line: "Agents may write this" }, context);
+	await assert.rejects(shared({}, context), /only the server/);
+});

@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Another plugin's server code can read and write a project whole (`contexts.ts`), so a sync keeps it the same on two Pis.
 - The conversation shows where work goes to a thread and which thread a reply comes from: a line with the thread's name,
   which opens it. Pointing at it shows the thread's steps and state.
 - Threads started or given more work together are one line, whose card lists them all with their state. Only the line of a

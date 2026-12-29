@@ -165,6 +165,22 @@ export const Pin = union([
 /** What is pinned (see `Pin`). */
 export type Pin = Static<typeof Pin>;
 
+/** Everything a copy of the project on another Pi holds too (`contexts.ts`). */
+export const Shared = obj({
+	goal: str({ max: GOAL_MAX }),
+	memory: str({ max: MEMORY_MAX }),
+	reacts: bool(),
+	notes: Notes,
+	plans: Plans,
+	outputs: Outputs,
+	files: arr(ProjectFile, { max: FILES_KEPT }),
+	pins: arr(ProjectFile, { max: PINS_KEPT }),
+	artifacts: arr(ViewArtifact, { max: PINS_KEPT }),
+	views: arr(View, { max: VIEWS_KEPT }),
+	places: arr(Place),
+});
+export type Shared = Static<typeof Shared>;
+
 /** A project: its instructions, its threads' notes, its added files and its pins. */
 export const ProjectKind = projectsPlugin.thing("project", {
 	version: 1,
@@ -212,6 +228,9 @@ export const ProjectKind = projectsPlugin.thing("project", {
 		setPlace: method(obj({ machine: MachineId, place: opt(Place) })),
 		/** Whether threads hear of their pull requests. */
 		setReacts: method(obj({ reacts: bool() })),
+		/** What a copy on another Pi shares, and this project made to hold it (the server's: `src/sync/serve.ts`). */
+		shared: method(obj({}), Shared),
+		setShared: method(obj({ shared: Shared })),
 		/** What is new on GitHub for the threads that opened pull requests, and that a thread was told of it. */
 		pullNews: method(obj({}), arr(News)),
 		newsTold: method(obj({ news: News })),
@@ -263,6 +282,8 @@ export const ProjectKind = projectsPlugin.thing("project", {
 				"pullNews",
 				"newsTold",
 				"showArtifact",
+				"shared",
+				"setShared",
 			],
 			atLeast: participant,
 		},

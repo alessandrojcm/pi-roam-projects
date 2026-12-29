@@ -11,6 +11,7 @@ session's subagents. This is separate from Pi's own projects, which are folders 
 - [Custom views](#custom-views)
 - [What agents are told](#what-agents-are-told)
 - [Tools for agents](#tools-for-agents)
+- [On two Pis](#on-two-pis)
 - [Known limits](#known-limits)
 - [Develop](#develop)
 
@@ -133,6 +134,12 @@ They exist only in a project's session, in the namespace `benv__projects__projec
 | `edit_memory({ old, new })` | Corrects the shared memory |
 | `make_worktree({ repo, branch })` | Gives a thread a branch and folder of its own |
 | `remove_worktree({ folder })` | Removes that folder; the branch stays |
+
+## On two Pis
+
+`contexts.ts` lets a sync plugin's server code read and write a project whole: instructions, memory, files, pins, custom
+views, machines, and the threads' lines, steps and results. Agents and people can't call it. The threads themselves are
+the session's, for that plugin to carry. Pull requests are followed only by the Pi their thread opened them on.
 
 ## Known limits
 

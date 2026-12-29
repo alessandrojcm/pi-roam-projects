@@ -35,6 +35,7 @@ import { serveWatch } from "./src/pull-requests/watch.ts";
 import { sameFile, samePin } from "./src/shared/items.ts";
 import { projectIn } from "./src/shared/one-project.ts";
 import { planned } from "./src/shared/plan.ts";
+import { serveContexts } from "./src/sync/serve.ts";
 
 /** How many threads' notes a project keeps, the newest: a long project's old ones go. */
 const NOTES_KEPT = 200;
@@ -85,6 +86,7 @@ export default defineFacet((host) => {
 	serveMarks(host, [Listed]);
 	serveSelections(host, [ProjectSessions, SessionItems, Projects]);
 	serveWatch(host);
+	serveContexts(host);
 	thingServer(host, ProjectKind, {
 		values: [
 			Goal,
@@ -105,7 +107,7 @@ export default defineFacet((host) => {
 			if ((await projectIn(workspace, ctx)) !== undefined)
 				throw forbidden("projects: this session is a project already", { message: messages.message("makeSecond") });
 		},
-		implement: ({ thing, self }) => {
+		implement: ({ thing, self, caller }) => {
 			const goal = Goal.at(self, thing);
 			const notes = StoredNotes.at(self, thing);
 			const plans = StoredPlans.at(self, thing);
@@ -243,6 +245,45 @@ export default defineFacet((host) => {
 					await reacts.update(() => on, ctx);
 					return null;
 				},
+				shared: async () => {
+					serverOnly(caller);
+					return {
+						goal: goal.value.value,
+						memory: memory.value.value,
+						reacts: reacts.value.value,
+						notes: notes.value.value,
+						plans: plans.value.value,
+						outputs: outputs.value.value,
+						files: files.value.value,
+						pins: pins.value.value.flatMap((pin) => (pin.kind === "file" ? [pin.file] : [])),
+						artifacts: pins.value.value.flatMap((pin) =>
+							pin.kind === "thing" ? [{ thing: pin.thing, name: pin.name }] : [],
+						),
+						views: views.value.value,
+						places: places.value.value,
+					};
+				},
+				setShared: async ({ shared }, ctx) => {
+					serverOnly(caller);
+					await goal.update(() => shared.goal, ctx);
+					await memory.update(() => shared.memory, ctx);
+					await reacts.update(() => shared.reacts, ctx);
+					await notes.update(() => shared.notes, ctx);
+					await plans.update(() => shared.plans, ctx);
+					await outputs.update(() => shared.outputs, ctx);
+					await files.update(() => shared.files, ctx);
+					await places.update(() => shared.places, ctx);
+					await views.update(() => shared.views, ctx);
+					await pins.update(
+						() =>
+							[
+								...shared.artifacts.map((artifact) => ({ kind: "thing", ...artifact }) as const),
+								...shared.pins.map((file) => ({ kind: "file", file }) as const),
+							].slice(-PINS_KEPT),
+						ctx,
+					);
+					return null;
+				},
 				pullNews: async (_args, ctx) => {
 					if (!reacts.value.value) return [];
 					const open = Object.entries(watch.value.value).filter(([url]) => {
@@ -340,6 +381,11 @@ export default defineFacet((host) => {
 		},
 	});
 });
+
+/** Refuses anyone but the server: agents hold `write` too, and could replace a person's instructions. */
+function serverOnly({ kind }: { readonly kind: string }): void {
+	if (kind !== "server") throw forbidden("projects: only the server reads and writes a project whole");
+}
 
 /** A new custom view's id. */
 function newViewId(): string {
