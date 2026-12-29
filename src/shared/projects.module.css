@@ -875,6 +875,24 @@
 	min-block-size: var(--semantic-dimension-size-large);
 }
 
+.serverName {
+	flex: 1;
+	min-inline-size: 0;
+	overflow: hidden;
+	border: 0;
+	background: none;
+	color: inherit;
+	cursor: pointer;
+	font: inherit;
+	text-align: start;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.serverName:hover {
+	text-decoration: underline;
+}
+
 .tick {
 	display: flex;
 	flex: 1;

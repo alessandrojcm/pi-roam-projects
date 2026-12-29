@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- **Tools**, a tab of the panel: MCP servers of the project's own, and which of the rest of Pi's it uses.
 - Projects can be imported from a file, their old chats as resolved threads. `tools/from-claude.mjs` makes one from an
   export of claude.ai.
 - The ways to begin a project no longer show in its threads.

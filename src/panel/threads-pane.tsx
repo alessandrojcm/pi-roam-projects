@@ -51,12 +51,16 @@ import { type PanelSpot, PanelTabs } from "./panel-tabs.tsx";
 import { useIsNew, useSee } from "./seen.ts";
 import { SettingsView } from "./settings-view.tsx";
 import { ThreadRow } from "./thread-row.tsx";
+import { ToolsView } from "./tools-view.tsx";
 
-/** The panel's piece of the address: none, `context`, `machines`, `settings`, `view/<id>` or `thread/<conversation>`, checked. */
+/** The panel's piece of the address: none, `context`, `machines`, `tools`, `settings`, `view/<id>` or `thread/<conversation>`, checked. */
 export const threadsRoute: RouteShape<ThreadsSpot> = {
 	parse: ([first, key, ...inner]) => {
 		if (first === undefined) return { value: undefined, inner: [] };
-		if ((first === "context" || first === "machines" || first === "settings") && key === undefined)
+		if (
+			(first === "context" || first === "machines" || first === "tools" || first === "settings") &&
+			key === undefined
+		)
 			return { value: { kind: first }, inner: [] };
 		if (first === "view" && key !== undefined && checkValue(ViewId, key) === undefined)
 			return { value: { kind: "view", view: key }, inner };
@@ -208,6 +212,8 @@ function Tabbed({
 				<ContextView agent={agent} session={session} />
 			) : spot.kind === "machines" ? (
 				<MachinesView session={session} />
+			) : spot.kind === "tools" ? (
+				<ToolsView session={session} />
 			) : spot.kind === "settings" ? (
 				<SettingsView session={session} />
 			) : view === undefined ? null : (

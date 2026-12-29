@@ -8,6 +8,7 @@ session's subagents. This is separate from Pi's own projects, which are folders 
 - [Pull requests](#pull-requests)
 - [Context](#context)
 - [Machines](#machines)
+- [Tools](#tools)
 - [Custom views](#custom-views)
 - [What agents are told](#what-agents-are-told)
 - [Tools for agents](#tools-for-agents)
@@ -108,6 +109,15 @@ to keep running.
 
 **Run builds and tests in Boxery VMs** tells threads to use [Boxery](https://github.com/modem-dev/boxery) there. They are
 told to, not forced to. Boxery, `git` and `gh` must be set up on that machine.
+
+## Tools
+
+The MCP servers the project's agents get tools from. **Add an MCP server** adds one to this project alone: its
+orchestrator and threads get its tools, no other session does. Press one for its settings, where it is signed in to,
+changed or deleted. Those from the rest of Pi show below, and unticking one leaves it out of this project only.
+
+**All settings for this project** opens Pi's own settings of the session, where its instructions, skills, coding tools and
+model providers can be set for it alone too.
 
 ## Custom views
 

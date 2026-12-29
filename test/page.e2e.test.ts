@@ -354,7 +354,8 @@ it("runs a project from its first message to a resolved thread", async () => {
 	await browser.wait(`${tabs} === 'Film studio,Film studio'`);
 	await browser.settled("[data-projects-thread]");
 	await browser.wait("document.querySelector('[data-projects-artifact]')?.textContent.includes('Film studio')");
-	await browser.click('[data-projects-tab="view"]');
+	// Its tab may be cut off at the panel's edge, where the browser's own press misses it.
+	await browser.evaluate("document.querySelector('[data-projects-tab=\"view\"]').click()");
 	await browser.settled('[data-projects-view="shown"]');
 	const session = (await browser.evaluate("location.pathname.split('/')[3]")) as WorkspaceId;
 	await server.host.root(

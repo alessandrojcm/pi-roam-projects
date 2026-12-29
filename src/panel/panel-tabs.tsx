@@ -1,4 +1,4 @@
-// The panel's head: its tabs (Threads, Context, Machines, then the custom views), + for another view, what can be done
+// The panel's head: its tabs (Threads, Context, Machines, Tools, then the custom views), + for another view, what can be done
 // with the view that shows, and the settings' gear. In a narrow panel the tabs scroll sideways; the buttons stay.
 
 import { Button, IconButton } from "@earendil-works/elanor-react";
@@ -52,6 +52,9 @@ export function PanelTabs({
 				</Tab>
 				<Tab name="machines" on={shown === "machines"} onGo={() => onGo({ kind: "machines" })}>
 					{t("machines")}
+				</Tab>
+				<Tab name="tools" on={shown === "tools"} onGo={() => onGo({ kind: "tools" })}>
+					{t("tools")}
 				</Tab>
 				{views.map((view) => (
 					<ViewTab
