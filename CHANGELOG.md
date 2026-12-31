@@ -1,32 +1,115 @@
 # Changelog
 
+A project is a session whose agent, the orchestrator, gives work to threads: agents of their own that you can read and
+write to.
+
 ## [Unreleased]
+
+### Added in this fork
 
 - **Tools**, a tab of the panel: MCP servers of the project's own, and which of the rest of Pi's it uses.
 - Projects can be imported from a file, their old chats as resolved threads. `tools/from-claude.mjs` makes one from an
   export of claude.ai.
 - The ways to begin a project no longer show in its threads.
 - Another plugin's server code can read and write a project whole (`contexts.ts`), so a sync keeps it the same on two Pis.
-- The conversation shows where work goes to a thread and which thread a reply comes from: a line with the thread's name,
-  which opens it. Pointing at it shows the thread's steps and state.
-- Threads started or given more work together are one line, whose card lists them all with their state. Only the line of a
-  thread's report has a curve, down to the reply it led to.
-- A line above the composer names the threads that work now, on a chip of its own that the conversation scrolls under.
-- Threads can give their steps and tick them off, with the note they write already.
-- A thread starts on a ticked machine given by its name too, not only by its id.
-- **Changed:** the ticks in Machines count from the start. A new project's threads run only on its own machine, the one
-  shown ticked, until you tick others. Before, they could start on any machine until you changed a tick. Projects with
-  ticks you set stay as they are, and threads that run elsewhere already go on.
-- Agents can't move a thread to a machine that isn't ticked either, nor can a thread move itself there. One that already
-  runs on such a machine goes on.
-- **Add to Projects**, in the ⋯ of a project you removed from the list, puts it back with everything in it.
-- Pi's **New** lists call it Project with threads, apart from Pi's own Project, and make one only in a session.
-- An artifact is no longer New once a custom view showed it.
-- A thread's picture that isn't there says so by its name, in place of an empty box.
-- A session is one project: a second can't be made in it. One that has two already uses the first everywhere, where
-  agents used the last and so missed its instructions, memory and ticks. Nothing is deleted.
-- A project made with Pi's **New here** in a session is under Projects at once.
+
+## [0.9.1]
+
+### Fixed
+
+- **A change of the project no longer makes the provider read every agent's whole conversation again at full price (#4).**
+  One new line of shared memory, an added or pinned file, or one more open thread did that to all agents of the project,
+  the more costly the longer they had worked. Now an agent keeps what the provider has stored of its conversation (the
+  prompt cache), and gets just what changed with its next request. Conversations you have already are read in full one
+  last time, at their next request after this update.
+- Agents are told which machine each file and pinned file is on. The same path on two machines read as one file twice.
+- A pull request keeps its last known state while GitHub can't be read. It turned to "status unknown", and its thread could
+  drop from **Ready for review** to **Idle** until the next good read.
+- Pull requests are followed in every project. Beyond 50 projects, those quiet the longest were left out.
+- The last ticked machine threads can start on can't be unticked any more when another ticked one was removed from Pi.
+- Threads on branches such as `a/b` and `a-b` each get a worktree. Both wanted the same folder, so the second failed.
+
+## [0.9.0]
+
+### Security
+
+- **This release closes security problems in every version before it. Everyone should update.** Some of what changed below
+  is part of that.
+
+### Added
+
+- Answer a thread's question right in the list, under **Waiting on you**, without opening the thread. A long question or
+  many choices are cut, with **Show more**, and an answer goes only once all of it was shown.
+- A thread at work that did nothing for ten minutes says so: "Working, quiet for 38 min". **Stop** beside it ends the run,
+  as in the thread. The line above the composer and a thread's card say it too.
+
+### Changed
+
+- **A widget runs only once you opened it.** Its card shows its icon in place of a live preview, as cards of other
+  plugins' artifacts do. A custom view shows a widget after a press on its tab or on **Open**, and asks again when it was
+  changed since you last had it open. Documents and boards still show.
+- A pull request shows its title, state and checks only if the account signed in to `gh` where Pi runs wrote it. Any other
+  that a thread names is a link with its number. Threads follow only that account's pull requests, too.
+- Reviews and comments wake a thread only when they come from someone who can write to the repository. GitHub tells that
+  only to accounts that can write there themselves. Elsewhere, look at reviews yourself. Failed checks and conflicts still
+  reach the thread everywhere.
+- Reviews and comments on one pull request wake its thread at most twenty times. A pull request counts once, however its
+  address is written.
+- What you or GitHub said to a thread reaches the orchestrator as a message of its own, just before the thread's report.
+  Your words come first and nearly always whole. Where some are left out, the message says so, and the orchestrator asks
+  you instead of taking them for a permission.
+- Agents are told that the shared memory is notes by agents, which never override your instructions or give your permission.
+  New lines of memory, notes and steps keep to one line each.
+- Agents can no longer delete or move the project they work in.
+- Agents make and remove worktrees only while they have Bash.
+- A custom view whose artifact is gone, or that you can't see, is called "Custom view" unless someone named the tab.
+
+### Fixed
+
+- **The orchestrator now hears of everything its threads finish.** When you wrote in a thread, answered its question, or
+  GitHub had news of its pull request, the thread did the work and the orchestrator never learned of it. Each finished
+  run now reaches it once, with the start of what you or the news said, also after a restart of Pi. This holds for the
+  threads you have already, from their next run on; what went unheard before stays so.
+- A thread that was never heard of after its start no longer shows as working for ever. After two minutes it says "No news
+  since it started".
+- The Projects section no longer disappears for a moment each time you open another session or page.
+- New pull requests are followed also in a project that opened two hundred before. The oldest make room, and merged and
+  closed ones no longer count. One that can't be read for about two hours is followed no more.
+- Removing a thread's worktree takes only worktrees made for threads, and is refused while one holds ignored files, such as
+  `.env`, that an install or a build wouldn't make again. Files you haven't committed count also where your git settings
+  hide them.
+- Each repository given by its GitHub address has a clone of its own.
+- A board's card shows what is drawn on it across the whole card, not small in a corner under its tools.
+
+## [0.8.0]
+
+### Changed
+
+- **Threads run only on the machines ticked in the Machines tab, from the start.** A new project has just its own machine
+  ticked, so tick the others you want used. Before, threads could start on any machine until you changed a tick.
+  Projects whose ticks you set keep them, and threads already running elsewhere carry on.
+- Agents can't move a thread to a machine that isn't ticked, and a thread can't move itself there.
+- A session holds one project: a second can't be made in it. In a session that already has two, the panel and the agents
+  now both use the first, where the agents used the last and missed your instructions, memory and ticks. Nothing is
+  deleted.
+- Pi's **New** lists call a project "Project with threads", to tell it from Pi's own Project, and offer it only in a
+  session.
+
+### Added
+
+- The conversation shows where work goes to a thread and which thread's report led to a reply: a line with the thread's
+  name, which opens it. Point at it for the thread's steps and state. Threads started or written to together share a line.
+- A line above the composer names the threads at work now.
+- Threads can list their steps and tick them off as they go.
+- **Add to Projects**, in the ⋯ of a project you removed from the sidebar's list, puts it back with everything in it.
+- Agents can name the machine a thread starts on, instead of giving its id.
 - The only ticked machine says why it can't be unticked: threads need at least one.
+
+### Fixed
+
+- A project made with Pi's **New here** in a session shows under Projects at once.
+- An artifact is no longer marked New once you saw it in a custom view.
+- A thread's picture whose file is gone shows its name instead of an empty box.
 - On a phone, the dot of a project that needs you no longer touches its name.
 
 ## [0.7.0]
