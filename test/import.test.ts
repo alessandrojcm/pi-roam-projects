@@ -81,8 +81,10 @@ const as = async <T>(step: (ctx: Ctx<PiRoamPrincipal>) => Promise<T>) =>
 const file = () => join(t.home, ".config", "pi", "projects-import.json");
 
 /** Writes the file and waits until it was brought. */
-async function bring(): Promise<Record<string, { session: SessionId; chats: Record<string, string> }>> {
-	await writeFile(file(), JSON.stringify(FILE));
+async function bring(
+	asked: object = FILE,
+): Promise<Record<string, { session: SessionId; chats: Record<string, string> }>> {
+	await writeFile(file(), JSON.stringify(asked));
 	while (
 		await access(file()).then(
 			() => true,
@@ -145,6 +147,41 @@ it("brings nothing twice", async () => {
 			return list.value.rows.length;
 		};
 		assert.equal((await count("subagents")) + (await count("archivedSubagents")), 2);
+	});
+	assert.deepEqual(t.errors, []);
+});
+
+it("adds to a project that is here, and keeps what it has", async () => {
+	const { session } = (await bring())["Claude:p1"]!;
+	const read = () => t.host.root(async (ctx) => (await ctx.get(ProjectContexts, {})).read({ session }, ctx), context);
+	const had = (await read())!;
+	const turns = [{ role: "user", text: "And leeks?", at: 1_760_000_000_000 }];
+	const chats = [{ id: "g1", name: "Leeks", line: "ChatGPT chat", turns }];
+	const more = {
+		id: "p9",
+		name: "Garden",
+		into: session,
+		instructions: "",
+		memory: "- Leeks too",
+		documents: [],
+		chats,
+	};
+	const done = (await bring({ from: "ChatGPT", projects: [more] }))["ChatGPT:p9"]!;
+	assert.equal(done.session, session);
+	const now = (await read())!;
+	assert.deepEqual(now, {
+		...had,
+		memory: "- Clay soil\n\n- Leeks too",
+		notes: { ...had.notes, [done.chats.g1!]: { line: "ChatGPT chat", at: 1_760_000_000_000 } },
+	});
+	await as(async (ctx) => {
+		const agent = await agentOf(session, ctx);
+		const resolved = await until(
+			agent.archivedSubagents,
+			({ rows }) => rows.some((row) => row.name === "Leeks"),
+			ctx,
+		);
+		assert.ok(resolved.rows.some(({ name }) => name === "Slugs"));
 	});
 	assert.deepEqual(t.errors, []);
 });

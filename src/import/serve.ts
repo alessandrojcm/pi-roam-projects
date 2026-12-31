@@ -86,6 +86,12 @@ async function bring(
 		return { person: await things.owner({}, ctx), pi: await things.pi({}, ctx) };
 	}, context);
 	const by = { kind: "person", person: owner.person } as const;
+	if (all[key] === undefined && project.into !== undefined) {
+		if ((await contextOf(host, project.into, context)) === null)
+			throw new Error(`projects: ${project.into} is no project here`);
+		all[key] = { session: project.into, documents: {}, chats: {} };
+		await save();
+	}
 	if (all[key] === undefined) {
 		const { workspace } = await host.root(
 			async (ctx) =>
@@ -132,7 +138,7 @@ async function bring(
 	const lines = project.chats.flatMap(({ id, line, turns }) =>
 		line === undefined ? [] : [[done.chats[id] as ConversationKey, { line, at: turns.at(-1)!.at }] as const],
 	);
-	const next: ProjectContext = {
+	const brought: ProjectContext = {
 		goal: project.instructions,
 		memory: project.memory,
 		reacts: true,
@@ -145,9 +151,26 @@ async function bring(
 		views: [],
 		places: [],
 	};
+	const had = project.into === undefined ? null : await contextOf(host, session, context);
+	const next = had === null ? brought : added(had, brought);
 	await host.root(async (ctx) => (await ctx.get(ProjectContexts, {})).write({ session, context: next }, ctx), context);
 	done.whole = true;
 	await save();
+}
+
+const contextOf = (host: ServerRuntime["host"], session: SessionId, context: Context) =>
+	host.root(async (ctx) => (await ctx.get(ProjectContexts, {})).read({ session }, ctx), context);
+
+/** A project with what was brought to it: its own comes first, and nothing of it goes. */
+function added(had: ProjectContext, brought: ProjectContext): ProjectContext {
+	const both = (a: string, b: string) => [a, b].filter((text) => text.trim() !== "").join("\n\n");
+	return {
+		...had,
+		goal: both(had.goal, brought.goal),
+		memory: both(had.memory, brought.memory),
+		notes: { ...brought.notes, ...had.notes },
+		artifacts: [...had.artifacts, ...brought.artifacts],
+	};
 }
 
 async function readJson(file: string): Promise<unknown> {

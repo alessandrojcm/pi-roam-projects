@@ -32,6 +32,8 @@ export const ImportedChat = obj({
 export const ImportedProject = obj({
 	id: str({ min: 1, max: 100 }),
 	name: str({ min: 1, max: 200 }),
+	/** The session of a project that is here already, which it is added to; a new one without. */
+	into: opt(SessionId),
 	instructions: str({ max: 4_000 }),
 	memory: str({ max: 12_000 }),
 	/** Made Markdown documents of the session, and pinned. */

@@ -9,7 +9,7 @@ write to.
 
 - **Tools**, a tab of the panel: MCP servers of the project's own, and which of the rest of Pi's it uses.
 - Projects can be imported from a file, their old chats as resolved threads. `tools/from-claude.mjs` makes one from an
-  export of claude.ai.
+  export of claude.ai, `tools/from-chatgpt.mjs` one from ChatGPT's. `into` adds to a project that is here already.
 - The ways to begin a project no longer show in its threads.
 - Another plugin's server code can read and write a project whole (`contexts.ts`), so a sync keeps it the same on two Pis.
 

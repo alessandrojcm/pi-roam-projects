@@ -207,13 +207,21 @@ within half a minute: each a new project at Global with its instructions, memory
 resolved threads under their own dates. **Reopen** one, or write in it, to go on. The file is renamed to `….done` once
 all of it is here. What was brought already isn't brought again.
 
-The file is `{ from, projects: [{ id, name, instructions, memory, documents: [{ id, name, markdown }], chats: [{ id,
+The file is `{ from, projects: [{ id, name, into?, instructions, memory, documents: [{ id, name, markdown }], chats: [{ id,
 name, line?, turns: [{ role, text, at }] }] }] }` (`src/import/contract.ts`).
 
 For Claude, request your data in its privacy settings, unpack `projects`, `conversations` and `memories` into one folder,
 and run `node tools/from-claude.mjs <folder> <chats.json>`. The export doesn't say which project a chat was in, so
 `chats.json` does, by their ids: `{ "<project>": ["<chat>", …] }`. Not in the export, so not brought: pictures and
 uploaded files (their extracted text is), and Claude's thinking is left out.
+
+For ChatGPT, unpack its export and run `node tools/from-chatgpt.mjs <folder> <projects.json> [<folder for files>]`. A
+chat there names only its project's id (`g-p-…`), so `projects.json` says the rest: `{ "<id>": { "name": "…", "into"?:
+"<session>", "instructions"?: "…", "memory"?: "…" } }`. Instructions and project files aren't in the export; pictures of
+the chats are, and are copied to the folder.
+
+`into` adds to a project that is here already, by its session's id: the chats and documents come beside its own, the
+instructions and memory after them.
 
 ## On two Pis
 
